@@ -3,10 +3,6 @@
 import { useLanguage } from "./LanguageContext";
 
 export const translations = {
-  "nav.home": { en: "Home", es: "Inicio" },
-  "nav.stories": { en: "Stories", es: "Historias" },
-  "nav.about": { en: "About", es: "Acerca de" },
-  "comingSoon.text": { en: "Coming soon.", es: "Próximamente." },
   "header.estBar": {
     en: "Est. 2026 · Santa Ana, Costa Rica",
     es: "Fundado en 2026 · Santa Ana, Costa Rica",
@@ -86,8 +82,6 @@ export const translations = {
     en: "Personal Photos · Countdown to Arrival",
     es: "Fotos Personales · Cuenta Regresiva a la Llegada",
   },
-  "bottomColumns.columnTitle.coffee": { en: "Coffee Corner", es: "Rincón del Café" },
-  "bottomColumns.columnTitle.culture": { en: "Culture & History", es: "Cultura e Historia" },
   "bottomColumns.columnTitle.football": { en: "Liga Deportiva", es: "Liga Deportiva" },
   "bottomColumns.columnTitle.countdown": { en: "Countdown", es: "Cuenta Regresiva" },
   "bottomColumns.columnTitle.daysInCostaRica": { en: "Days in Costa Rica", es: "Días en Costa Rica" },
