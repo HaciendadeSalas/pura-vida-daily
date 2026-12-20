@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { SectionHeader } from "./VolcanoWatch";
 import { useTranslation } from "@/lib/i18n/translations";
-import { getCountdown } from "@/lib/countdown";
+import { getYearTracker, DAYS_IN_YEAR, GOAL_DAYS } from "@/lib/countdown";
 
 interface DrivePhoto {
   id: string;
@@ -104,80 +104,79 @@ function FootballSection() {
   );
 }
 
-// ─── Countdown ────────────────────────────────────────────────────
+// ─── Days in Costa Rica · 2027 ────────────────────────────────────
+// Stays are logged by hand in src/data/crStays2027.ts.
 function Countdown() {
   const { t, language } = useTranslation();
-  const { arrived, days, hours, mins } = getCountdown(new Date());
+  const { daysInCR, daysNeeded, daysLeftInYear, daysUntilStart, goalMet, inCRNow } = getYearTracker(new Date());
+  const pct = Math.min(100, (daysInCR / DAYS_IN_YEAR) * 100);
+  const goalPct = (GOAL_DAYS / DAYS_IN_YEAR) * 100;
+
+  let status: string;
+  if (goalMet) status = t("yearTracker.goalMet");
+  else if (daysUntilStart > 0) status = t("yearTracker.startsIn").replace("{n}", String(daysUntilStart));
+  else if (daysNeeded > daysLeftInYear) status = t("yearTracker.outOfReach");
+  else status = t("yearTracker.needMore").replace("{n}", String(daysNeeded)).replace("{left}", String(daysLeftInYear));
 
   const milestones = [
     { label: "Take a finance-related course at UCR", labelEs: "Tomar un curso relacionado con finanzas en la UCR", icon: "🎓", done: false },
-    { label: "Visit Hacienda Alsacia", labelEs: "Visitar Hacienda Alsacia", icon: "☕", done: false },
+    { label: "Visit Hacienda Alsacia", labelEs: "Visitar Hacienda Alsacia", icon: "☕", done: true },
     { label: "Build fences and do farm work with Jafet", labelEs: "Construir cercas y hacer trabajo de finca con Jafet", icon: "🚜", done: false },
-    { label: "Join a local soccer team and play lots of fútbol", labelEs: "Unirme a un equipo de fútbol local y jugar mucho fútbol", icon: "⚽", done: false },
-    { label: "Be part of a local church", labelEs: "Ser parte de una iglesia local", icon: "⛪", done: false },
-    { label: "Attend a Liga Deportiva Alajuelense match", labelEs: "Asistir a un partido de la Liga Deportiva Alajuelense", icon: "🏟️", done: false },
+    { label: "Play mejengas and lots of fútbol", labelEs: "Jugar mejengas y mucho fútbol", icon: "⚽", done: true },
+    { label: "Be part of a local church", labelEs: "Ser parte de una iglesia local", icon: "⛪", done: true },
+    { label: "Attend a Liga Deportiva Alajuelense match", labelEs: "Asistir a un partido de la Liga Deportiva Alajuelense", icon: "🏟️", done: true },
     { label: "Shadow Tío Wilmar doing construction work", labelEs: "Acompañar a Tío Wilmar haciendo trabajo de construcción", icon: "🔨", done: false },
+    { label: "Climb Cerro Chirripó", labelEs: "Subir el Cerro Chirripó", icon: "🏔️", done: false },
+    { label: "Go fishing with Daniel", labelEs: "Ir a pescar con Daniel", icon: "🎣", done: false },
+    { label: "Surf", labelEs: "Surfear", icon: "🏄", done: false },
   ];
+  // Open items first, completed ones underneath.
+  const sorted = [...milestones].sort((a, b) => Number(a.done) - Number(b.done));
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Big countdown */}
       <div className="rounded overflow-hidden relative">
         <div className="relative" style={{ height: "400px" }}>
-          {arrived ? (
-            <video
-              src="/videos/papi.mp4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0">
-              <Image
-                src="/images/Fotos%20del%20Don%20Alvarado/Avion%20SJO_Fotos%20de%20Don%20Alvarado.jpg"
-                alt="Plane taking off over mountains and palm trees in Costa Rica"
-                fill
-                className="object-cover"
-                style={{ objectPosition: "35% 50%" }}
-                sizes="25vw"
-              />
+          <video
+            src="/videos/papi.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 45%, rgba(0,0,0,0.15) 100%)" }}
+          />
+          <div className="absolute top-0 left-0 right-0 pt-7 px-6">
+            <div className="font-body text-white/80 text-sm uppercase tracking-widest mb-2">
+              {t("yearTracker.label")}{inCRNow ? " · 🇨🇷" : ""}
             </div>
-          )}
-          {!arrived && (
-            <div
-              className="absolute inset-0"
-              style={{
-                background: "linear-gradient(135deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.15) 100%)",
-              }}
-            />
-          )}
-          {!arrived && (
-            <div className="absolute top-0 left-0 pt-7 pl-6">
-              <div className="font-body text-white/80 text-sm uppercase tracking-widest mb-2">{t("countdown.arrivingIn")}</div>
-              <div className="font-headline text-white font-black text-7xl leading-none">{days}</div>
-              <div className="font-body text-white/90 text-base mt-2">
-                {t("countdown.daysLabel")} · {hours}h · {mins}m
-              </div>
+            <div className="font-headline text-white font-black text-7xl leading-none">
+              {daysInCR}
+              <span className="text-3xl text-white/70"> / {GOAL_DAYS}</span>
             </div>
-          )}
+            <div className="font-body text-white/90 text-base mt-2">{status}</div>
+          </div>
         </div>
-        <div className="relative h-1.5" style={{ background: "rgba(255,255,255,0.15)" }}>
+        {/* Progress across all of 2027; the white tick marks the halfway goal. */}
+        <div className="relative h-1.5" style={{ background: "rgba(0,0,0,0.15)" }}>
           <div
             className="h-full"
-            style={{
-              width: "100%",
-              background: "linear-gradient(90deg, var(--gold-sun), var(--green-leaf))",
-            }}
+            style={{ width: `${pct}%`, background: "linear-gradient(90deg, var(--gold-sun), var(--green-leaf))" }}
+          />
+          <div
+            className="absolute -top-1 -bottom-1 w-0.5"
+            style={{ left: `${goalPct}%`, background: "var(--ink-dark)" }}
+            title={t("yearTracker.goalTick")}
           />
         </div>
       </div>
 
-      {/* Bucket list */}
       <div className="text-sm font-body uppercase tracking-widest mb-1" style={{ color: "var(--ink-light)" }}>{t("countdown.bucketListTitle")}</div>
       <div className="space-y-1">
-        {milestones.map((m) => (
+        {sorted.map((m) => (
           <div key={m.label} className="flex items-center gap-2 text-sm font-body" style={{ color: "var(--ink-medium)", opacity: m.done ? 0.5 : 1 }}>
             <span>{m.icon}</span>
             <span className={m.done ? "line-through" : undefined}>{language === "en" ? m.label : m.labelEs}</span>
@@ -293,22 +292,12 @@ export function LigaDeportivaSection() {
 // ─── Main export ──────────────────────────────────────────────────
 export default function BottomColumns() {
   const { t } = useTranslation();
-  const { arrived: countdownArrived, dayNumber: countdownDayNumber } = getCountdown(new Date());
 
   const columns = [
     { id: "photos", title: t("driveGallery.title"), icon: "🖼️", component: <DrivePhotoCard /> },
     {
       id: "countdown",
-      title: countdownArrived ? (
-        <>
-          {t("bottomColumns.columnTitle.daysInCostaRica")}:{" "}
-          <span className="text-lg font-black" style={{ color: "var(--green-jungle)" }}>
-            {countdownDayNumber}
-          </span>
-        </>
-      ) : (
-        t("bottomColumns.columnTitle.countdown")
-      ),
+      title: t("bottomColumns.columnTitle.daysInCostaRica"),
       icon: "🗓️",
       component: <Countdown />,
     },
